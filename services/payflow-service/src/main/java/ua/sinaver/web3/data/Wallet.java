@@ -32,6 +32,10 @@ public class Wallet {
     @JoinColumn(name = "flow_id", nullable = false)
     private Flow flow;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "account_id", nullable = true)
+    private Account master;
+
     @Version
     private Long version;
 
@@ -92,10 +96,19 @@ public class Wallet {
         this.flow = flow;
     }
 
+    public Account getMaster() {
+        return master;
+    }
+
+    public void setMaster(Account master) {
+        this.master = master;
+    }
+
     @Override
     public String toString() {
         return "Wallet [id=" + id + ", address=" + address + ", network=" + network + ", smart=" + smart + ", flow="
-                + flow.getUUID() + "]";
+                + flow.getUUID() + ", master="
+                + master != null ? master.getAddress() : "null" + "]";
     }
 
 }
