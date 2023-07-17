@@ -23,13 +23,12 @@ import { toast } from 'react-toastify';
 import { copyToClipboard } from '../utils/copyToClipboard';
 
 import { Hash, TransactionReceipt, parseEther } from 'viem';
-import { transferEth } from '../utils/zkSyncTransactions';
+import { withdrawEth } from '../utils/zkSyncTransactions';
 
 export type FlowWithdrawalDialogProps = DialogProps &
   CloseCallbackType & {
-    title: string;
     from: Address;
-    to?: Address;
+    to: Address;
     network: string;
   };
 
@@ -40,9 +39,8 @@ export default function FlowWithdrawalDialog({
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const { title, from, to, network } = props;
+  const { from, to, network } = props;
 
-  const [withdrawToAddress, setWithdrawToAddress] = useState(to as Address);
   const [withdrawAmount, setWithdrawAmount] = useState<bigint>();
 
   const { data: walletClient } = useWalletClient();
@@ -53,14 +51,14 @@ export default function FlowWithdrawalDialog({
   const [txHash, setTxHash] = useState<Hash>();
 
   const sendTransaction = async () => {
-    if (withdrawToAddress && withdrawAmount) {
+    if (withdrawAmount) {
       switchNetwork?.(chains.find((c) => c?.name === network)?.id);
       const txData = {
-        from,
-        to: withdrawToAddress,
+        contract: from,
+        from: to,
         amount: withdrawAmount
       };
-      const txHash = await transferEth(walletClient as WalletClient, txData);
+      const txHash = await withdrawEth(walletClient as WalletClient, txData);
       setTxHash(txHash);
     }
   };
@@ -76,11 +74,9 @@ export default function FlowWithdrawalDialog({
 
       if (receipt) {
         if ((receipt as TransactionReceipt).status === 'success') {
-          toast.success(
-            `Withdrawal from ${from} to ${withdrawToAddress} was successfully processed!`
-          );
+          toast.success(`Withdrawal from ${from} to ${to} was successfully processed!`);
         } else {
-          toast.error(`Withdrawal from ${from} to ${withdrawToAddress} failed!`);
+          toast.error(`Withdrawal from ${from} to ${to} failed!`);
         }
         handleCloseCampaignDialog();
       }
@@ -103,7 +99,7 @@ export default function FlowWithdrawalDialog({
       <DialogTitle>
         <Stack spacing={1} direction="row" justifyContent="center" alignItems="center">
           <Typography justifySelf="center" variant="h6">
-            {title}
+            Withdrawal
           </Typography>
         </Stack>
       </DialogTitle>
@@ -128,16 +124,26 @@ export default function FlowWithdrawalDialog({
               <ContentCopy fontSize="small" />
             </IconButton>
           </Box>
-          <ExpandMore></ExpandMore>
-          <TextField
-            fullWidth
-            id="withdrawToAddress"
-            label="Withdraw To"
-            onChange={(event) => {
-              setWithdrawToAddress(event.target.value as Address);
-            }}
-            InputProps={{ inputProps: { maxLength: 42 }, sx: { borderRadius: 3 } }}
-          />
+          <ExpandMore />
+          <Box
+            display="flex"
+            flexDirection="row"
+            alignSelf="stretch"
+            alignItems="center"
+            sx={{ height: 56, border: 1, borderRadius: 3, p: 1 }}>
+            <Avatar src={'/public/networks/' + network + '.png'} sx={{ width: 24, height: 24 }} />
+            <Typography ml={1} sx={{ overflow: 'scroll' }}>
+              {to}
+            </Typography>
+            <IconButton
+              size="small"
+              onClick={() => {
+                copyToClipboard(from);
+                toast.success('Wallet address is copied to clipboard!');
+              }}>
+              <ContentCopy fontSize="small" />
+            </IconButton>
+          </Box>
           <TextField
             fullWidth
             variant="outlined"
@@ -155,7 +161,7 @@ export default function FlowWithdrawalDialog({
           />
           <Divider flexItem>
             <Button
-              disabled={!(withdrawToAddress && withdrawAmount)}
+              disabled={!(from && to && withdrawAmount)}
               fullWidth
               variant="outlined"
               size="medium"
