@@ -48,7 +48,7 @@ class FlowController {
     }
 
     @GetMapping
-    public List<FlowMessage> getAllFlowsForAccount(Principal principal) throws Exception {
+    public List<FlowMessage> getAllFlows(Principal principal) throws Exception {
         val user = userService.findUser(principal.getName());
         if (user == null) {
             throw new Exception("User doesn't exist: " + principal.getName());
