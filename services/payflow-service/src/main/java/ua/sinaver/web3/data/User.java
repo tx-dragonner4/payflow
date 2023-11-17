@@ -1,5 +1,7 @@
 package ua.sinaver.web3.data;
 
+import java.util.Date;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,6 +11,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 import lombok.Getter;
@@ -33,22 +37,33 @@ public class User {
     @Column
     private String displayName;
 
-    @Column
+    @Column(nullable = false)
     private String username;
 
     @Column
     private String profileImage;
 
     @Column(columnDefinition = "boolean")
-    private boolean locked;
+    private Boolean locked;
+
+    @Column(columnDefinition = "boolean")
+    private Boolean allowed = false;
 
     // TODO: add identity
-    @Column
+    @Column(nullable = false)
     private String signer;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "flow_id", referencedColumnName = "id")
     private Flow defaultFlow;
+
+    @Column
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date createdDate = new Date();
+
+    @Column
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date lastSeen = new Date();
 
     @Version
     private Long version;
