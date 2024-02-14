@@ -1,5 +1,5 @@
-import { htmlToImage } from '../../server/utils/image';
-import { test } from '../../server/components/test';
+import { htmlToImage } from '../../src/utils/image';
+import { test } from '../../src/components/test';
 
 import { VercelRequest, VercelResponse } from '@vercel/node';
 
