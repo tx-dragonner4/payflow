@@ -1,27 +1,23 @@
 import { Box, NativeSelect, Stack, Typography } from '@mui/material';
 import { ActivitySkeletonSection } from './skeletons/ActivitySkeletonSection';
-import PublicProfileActivityFeedSection from './PublicProfileActivityFeedSection';
+import PublicProfileActivityFeedSection from './PublicProfileActivityFeedPayment';
 import { useAccount } from 'wagmi';
 import { useContext, useMemo, useState } from 'react';
 import { ProfileContext } from '../contexts/UserContext';
 import { Chain } from 'viem';
-import { ProfileType } from '../types/ProfleType';
 import { useTransactions } from '../utils/queries/transactions';
+import { FlowType } from '../types/FlowType';
 
 export type AssetsProps = {
+  flow: FlowType | undefined;
   selectedChain?: Chain | undefined;
-  profile: ProfileType;
 };
 
-export default function PublicProfileActivityFeed({ profile, selectedChain }: AssetsProps) {
+export default function PublicProfileActivityFeed({ flow, selectedChain }: AssetsProps) {
   const { profile: loggedProfile } = useContext(ProfileContext);
   const { address } = useAccount();
 
-  const {
-    isLoading,
-    isFetched,
-    data: transactions
-  } = useTransactions(profile?.defaultFlow?.wallets ?? []);
+  const { isLoading, isFetched, data: transactions } = useTransactions(flow?.wallets ?? []);
 
   const [feedOption, setFeedOption] = useState<number>(1);
 
@@ -57,7 +53,8 @@ export default function PublicProfileActivityFeed({ profile, selectedChain }: As
       <Stack p={1} spacing={2} width="100%" maxHeight={430} overflow="auto">
         {isLoading ? (
           <ActivitySkeletonSection />
-        ) : isFetched && transactions ? (
+        ) : isFetched ? (
+          transactions &&
           transactions
             .filter((tx) => {
               return (
