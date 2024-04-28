@@ -8,10 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ua.sinaver.web3.payflow.message.CastActionMeta;
 import ua.sinaver.web3.payflow.message.FrameMessage;
-import ua.sinaver.web3.payflow.repository.InvitationRepository;
-import ua.sinaver.web3.payflow.service.FarcasterPaymentBotService;
-import ua.sinaver.web3.payflow.service.IdentityService;
-import ua.sinaver.web3.payflow.service.api.IContactBookService;
 import ua.sinaver.web3.payflow.service.api.IFarcasterHubService;
 import ua.sinaver.web3.payflow.service.api.IFrameService;
 import ua.sinaver.web3.payflow.utils.FrameResponse;
@@ -33,15 +29,6 @@ public class JarController {
 	private IFarcasterHubService farcasterHubService;
 	@Autowired
 	private IFrameService frameService;
-	@Autowired
-	private IContactBookService contactBookService;
-	@Autowired
-	private IdentityService identityService;
-	@Autowired
-	private InvitationRepository invitationRepository;
-
-	@Autowired
-	private FarcasterPaymentBotService farcasterPaymentBotService;
 
 	@GetMapping
 	public CastActionMeta metadata() {
