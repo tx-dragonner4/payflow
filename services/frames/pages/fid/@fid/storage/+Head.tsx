@@ -1,5 +1,5 @@
 import { usePageContext } from 'vike-react/usePageContext';
-import { DAPP_URL, FRAMES_URL, API_URL } from '../../../../utils/constants';
+import { DAPP_URL, FRAMES_URL, API_URL, BUY_STORAGE_FRAME_VERSION } from '../../../../utils/constants';
 
 export function Head() {
   const { routeParams } = usePageContext();
@@ -13,7 +13,7 @@ export function Head() {
   const castText = encodeURIComponent(
     `Buy Farcaster Storage via @payflow frame\ncc: @sinaver.eth /payflow`
   );
-  const embedUrl = `https://frames.payflow.me/fid/${fid}/storage?v3`;
+  const embedUrl = `https://frames.payflow.me/fid/${fid}/storage?${BUY_STORAGE_FRAME_VERSION}`;
   const shareComposeDeeplink = `${baseUrl}?text=${castText}&embeds[]=${encodeURIComponent(embedUrl)}`;
 
   return (
