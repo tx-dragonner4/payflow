@@ -55,7 +55,7 @@ import { UpSlideTransition } from './TransitionDownUpSlide';
 import PoweredByGlideText from '../text/PoweredByGlideText';
 import { useCompatibleWallets } from '../../utils/hooks/useCompatibleWallets';
 
-export type GiftStorageDialog = DialogProps &
+export type GiftStorageDialogProps = DialogProps &
   CloseCallbackType & {
     sender: SelectedIdentityType;
     payment: PaymentType;
@@ -77,7 +77,7 @@ export default function GiftStorageDialog({
   selectedFlow,
   setSelectedFlow,
   ...props
-}: GiftStorageDialog) {
+}: GiftStorageDialogProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
