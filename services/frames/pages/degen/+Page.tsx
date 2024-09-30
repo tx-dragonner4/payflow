@@ -8,6 +8,8 @@ export default function Page() {
 
       <img
         src="https://i.imgur.com/FMusAac.png"
+        width={500}
+        height={500}
         alt="Claim Degen on Payflow"
         className="mt-4 max-w-full h-auto"
       />
