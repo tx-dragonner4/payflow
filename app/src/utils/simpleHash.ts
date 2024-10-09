@@ -1,8 +1,6 @@
 import axios from 'axios';
 import { getNetworkShortName } from './networks';
 
-export const SIMPLE_HASH_API_KEY = import.meta.env.VITE_SIMPLE_HASH_API_KEY;
-
 // Update these types to match the response structure
 type SimpleHashNFTMetadata = {
   nft_id: string;
@@ -48,14 +46,9 @@ type SimpleHashResponse = SimpleHashNFTMetadata; // The response is the NFT meta
 export async function fetchNFTMetadataFromSimpleHash(
   chainId: string | number,
   contractAddress: string,
-  tokenId: number | undefined
+  tokenId: number | undefined,
+  apiKey: string
 ): Promise<SimpleHashNFTMetadata | null> {
-  const apiKey = import.meta.env.VITE_SIMPLE_HASH_API_KEY;
-  if (!apiKey) {
-    console.error('SimpleHash API key is not set');
-    return null;
-  }
-
   let chain: string;
   if (typeof chainId === 'number') {
     const networkShortName = getNetworkShortName(chainId);
@@ -70,11 +63,11 @@ export async function fetchNFTMetadataFromSimpleHash(
 
   try {
     const response = await axios.get<SimpleHashResponse>(
-      `https://api.simplehash.com/api/v0/nfts/${chain}/${contractAddress}/${tokenId}`,
+      `https://api.simplehash.com/api/v0/nfts/${chain}/${contractAddress}${tokenId ? `/${tokenId}` : ''}`,
       {
         headers: {
           accept: 'application/json',
-          'X-API-KEY': SIMPLE_HASH_API_KEY
+          'X-API-KEY': apiKey
         }
       }
     );
